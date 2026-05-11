@@ -1,0 +1,107 @@
+{
+    "title": "Sample Registration Form",
+    "subtitle": "Use this form to capture basic user details and preferences.",
+    "fields":[
+        {
+            "id": "1",
+            "label": "First Name",
+            "type": "text",
+            "value": "",
+            "validation": {
+                "required": true,
+                "minLength": 2,
+                "maxLength": 50
+            }
+        },
+        {
+            "id": "2",
+            "label": "Last Name",
+            "type": "text",
+            "value": "",
+            "validation": {
+                "required": true,
+                "minLength": 2,
+                "maxLength": 50
+            }
+        },
+        {
+            "id": "3",
+            "label": "Age",
+            "type": "number",
+            "value": "",
+            "validation": {
+                "required": true,
+                "min": 18
+            }
+        },
+        {
+            "id": "4",
+            "label": "Email",
+            "type": "email",
+            "value": "",
+            "validation": {
+                "required": true,
+                "pattern": "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
+            }
+        },
+        {
+            "id": "5",
+            "label": "Description",
+            "type": "textarea",
+            "value": "",
+            "validation": {
+                "required": false,
+                "maxLength": 500
+            }
+        },
+        {
+            "id": "6",
+            "label": "Country",
+            "type": "select",
+            "value": "",
+            "validation": {
+                "required": true
+            },
+            "options": ["USA", "Canada", "UK", "Australia"]
+        },
+        {
+            "id": "7",
+            "label": "Subscribe to Newsletter",
+            "type": "multiselect",
+            "value": [],
+            "validation": {
+                "required": false
+            },
+            "options": ["Weekly Updates", "Monthly Newsletter", "Special Offers"]
+        },
+        {
+            "id": "8",
+            "label": "Gender",
+            "type": "radio",
+            "value": "",
+            "validation": {
+                "required": true
+            },
+            "options": ["Male", "Female", "Other"]
+        },
+        {
+            "id": "9",
+            "label": "Accept Terms and Conditions",
+            "type": "checkbox",
+            "value": "false",
+            "validation": {
+                "required": true
+            }   
+        },
+        {
+            "id": "10",
+            "label": "Preferred Contact Methods",
+            "type": "checkbox",
+            "value": [],
+            "validation": {
+                "required": false
+            },
+            "options": ["Email", "Phone", "SMS", "WhatsApp"]
+        }
+    ]
+}
