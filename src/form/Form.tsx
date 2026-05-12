@@ -1,5 +1,6 @@
 import { useState } from "react";
 import apiMock from "../constants/apiMock.json";
+import { saveSubmission } from "../storage/indexedDB";
 
 export interface FieldProps{
     id: string;
@@ -25,9 +26,11 @@ export interface FormSchema {
 
 interface FormProps {
   schema?: FormSchema
+  editable?: boolean;
+  formId?: string;
 }
 
-const Form: React.FC<FormProps> = ({ schema }) => {
+const Form: React.FC<FormProps> = ({ schema, editable=true, formId }) => {
   const formTitle = schema?.title ?? apiMock.title ?? 'Interactive sample form';
   const formSubtitle = schema?.subtitle ?? apiMock.subtitle ?? '';
   const fields = schema?.fields?.length ? schema.fields : apiMock.fields;
@@ -35,7 +38,7 @@ const Form: React.FC<FormProps> = ({ schema }) => {
   const initializeFormData = (fields?: FieldProps[]) =>
     Object.fromEntries(
       fields && fields.length > 0 ? fields.map(
-        (item: FieldProps) => [item.id, item.value ?? ""]
+        (item: FieldProps) => [item.label, item.value ?? ""]
       ) : []
     );
 
@@ -45,56 +48,54 @@ const Form: React.FC<FormProps> = ({ schema }) => {
 
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
-  const handleInputChange = (id:string, value: any) => {
-    setFormData((prev) => ({...prev, [id]: value}))
-    setFormErrors((prev) => ({...prev, [id]: ""}))
+  const handleInputChange = (fieldKey:string, value: any) => {
+    setFormData((prev) => ({...prev, [fieldKey]: value}))
+    setFormErrors((prev) => ({...prev, [fieldKey]: ""}))
   }
 
   const renderField = (data: FieldProps[]) => {
-    console.log(data,'---');
     
     return data?.map((item: FieldProps) => {
-      const value = formData[item.id] ?? "";
-      console.log(value,'----value', item);
+      const value = formData[item.label] ?? "";
       
       switch(item.type){
           case 'text':
                 return (
                 <div  key={item.id} className="flex flex-col">
                 <label className="text-left text-sm" htmlFor={item.id}>{item.label}</label>
-                  <input className="border border-gray-400 rounded-md px-2 py-1" type="text" id={item.id} value={value} onChange={(e) => handleInputChange(item.id, e.target.value)} />
-                  {formErrors[item.id] && <p className="text-red-500 text-xs text-left">{formErrors[item.id]}</p>}
+                  <input className="border border-gray-400 rounded-md px-2 py-1" type="text" id={item.id} value={value} onChange={(e) => handleInputChange(item.label, e.target.value)} />
+                  {formErrors[item.label] && <p className="text-red-500 text-xs text-left">{formErrors[item.label]}</p>}
                 </div >
               )
             case 'number':
                 return (
                 <div  key={item.id} className="flex flex-col">
                 <label className="text-left text-sm" htmlFor={item.id}>{item.label}</label>
-                  <input className="border border-gray-400 rounded-md px-2 py-1" type="text" id={item.id} value={value} onChange={(e) => handleInputChange(item.id, e.target.value)} />
-                  {formErrors[item.id] && <p className="text-red-500 text-xs text-left">{formErrors[item.id]}</p>}
+                  <input className="border border-gray-400 rounded-md px-2 py-1" type="text" id={item.id} value={value} onChange={(e) => handleInputChange(item.label, e.target.value)} />
+                  {formErrors[item.label] && <p className="text-red-500 text-xs text-left">{formErrors[item.label]}</p>}
                 </div >
               )
             case 'email':
                 return (
                 <div  key={item.id} className="flex flex-col">
                 <label className="text-left text-sm" htmlFor={item.id}>{item.label}</label>
-                  <input className="border border-gray-400 rounded-md px-2 py-1" type="email" id={item.id} value={value} onChange={(e) => handleInputChange(item.id, e.target.value)} />
-                  {formErrors[item.id] && <p className="text-red-500 text-xs text-left">{formErrors[item.id]}</p>}
+                  <input className="border border-gray-400 rounded-md px-2 py-1" type="email" id={item.id} value={value} onChange={(e) => handleInputChange(item.label, e.target.value)} />
+                  {formErrors[item.label] && <p className="text-red-500 text-xs text-left">{formErrors[item.label]}</p>}
                 </div >
               )
             case 'textarea':
                 return (
                 <div  key={item.id} className="flex flex-col col-span-4">
                 <label className="text-left text-sm" htmlFor={item.id}>{item.label}</label>
-                  <textarea rows={4} className="border border-gray-400 rounded-md px-2 py-1" id={item.id} value={value} onChange={(e) => handleInputChange(item.id, e.target.value)} />
-                  {formErrors[item.id] && <p className="text-red-500 text-xs text-left">{formErrors[item.id]}</p>}  
+                  <textarea rows={4} className="border border-gray-400 rounded-md px-2 py-1" id={item.id} value={value} onChange={(e) => handleInputChange(item.label, e.target.value)} />
+                  {formErrors[item.label] && <p className="text-red-500 text-xs text-left">{formErrors[item.label]}</p>}  
                 </div >
               )
             case 'select':
                 return (
                 <div  key={item.id} className="flex flex-col">
                 <label className="text-left text-sm" htmlFor={item.id}>{item.label}</label>
-                  <select className="form-input form-select" id={item.id} value={value} onChange={(e) => handleInputChange(item.id, e.target.value)}>
+                  <select className="form-input form-select" id={item.id} value={value} onChange={(e) => handleInputChange(item.label, e.target.value)}>
                     <option value="">Select an option</option>
                     {item.options?.map((option) => (
                       <option key={option} value={option}>
@@ -102,21 +103,21 @@ const Form: React.FC<FormProps> = ({ schema }) => {
                       </option>
                     ))}
                   </select>
-                  {formErrors[item.id] && <p className="text-red-500 text-xs text-left">{formErrors[item.id]}</p>}
+                  {formErrors[item.label] && <p className="text-red-500 text-xs text-left">{formErrors[item.label]}</p>}
                 </div >
               )
             case 'multiselect':
                 return (
                 <div  key={item.id} className="flex flex-col">
                 <label className="text-left text-sm" htmlFor={item.id}>{item.label}</label>
-                  <select className="form-input form-multiselect" id={item.id} multiple value={value} onChange={(e) => handleInputChange(item.id, Array.from(e.target.selectedOptions, (option) => option.value))}>
+                  <select className="form-input form-multiselect" id={item.id} multiple value={value} onChange={(e) => handleInputChange(item.label, Array.from(e.target.selectedOptions, (option) => option.value))}>
                     {item.options?.map((option) => (
                       <option key={option} value={option}>
                         {option}
                       </option>
                     ))}
                   </select>
-                  {formErrors[item.id] && <p className="text-red-500 text-xs text-left">{formErrors[item.id]}</p>}
+                  {formErrors[item.label] && <p className="text-red-500 text-xs text-left">{formErrors[item.label]}</p>}
                 </div >
               )
             case 'radio':
@@ -132,14 +133,14 @@ const Form: React.FC<FormProps> = ({ schema }) => {
                         value={option}
                         checked={value === option}
                         onChange={(e) => {
-                          handleInputChange(item.id, e.target.value);
+                          handleInputChange(item.label, e.target.value);
                         }}
                         className="form-option-input"
                       />
                       <label htmlFor={`${item.id}-${option}`} className="form-option-label">{option}</label>
                     </div>
                   ))}
-                  {formErrors[item.id] && <p className="text-red-500 text-xs text-left">{formErrors[item.id]}</p>}
+                  {formErrors[item.label] && <p className="text-red-500 text-xs text-left">{formErrors[item.label]}</p>}
                 </div >
               )
             case 'checkbox':
@@ -157,9 +158,9 @@ const Form: React.FC<FormProps> = ({ schema }) => {
                             onChange={(e) => {
                               const currentValue = Array.isArray(value) ? value : [];
                               if (e.target.checked) {
-                                handleInputChange(item.id, [...currentValue, option]);
+                                handleInputChange(item.label, [...currentValue, option]);
                               } else {
-                                handleInputChange(item.id, currentValue.filter(v => v !== option));
+                                handleInputChange(item.label, currentValue.filter(v => v !== option));
                               }
                             }}
                             className="form-option-input w-2"
@@ -167,7 +168,7 @@ const Form: React.FC<FormProps> = ({ schema }) => {
                           <label htmlFor={`${item.id}-${option}`} className="form-option-label">{option}</label>
                         </div>
                       ))}
-                      {formErrors[item.id] && <p className="text-red-500 text-xs text-left">{formErrors[item.id]}</p>}
+                      {formErrors[item.label] && <p className="text-red-500 text-xs text-left">{formErrors[item.label]}</p>}
                     </div>
                   );
                 } else {
@@ -179,12 +180,12 @@ const Form: React.FC<FormProps> = ({ schema }) => {
                           type="checkbox"
                           id={item.id}
                           checked={value === "true"}
-                          onChange={(e) => handleInputChange(item.id, e.target.checked.toString())}
+                          onChange={(e) => handleInputChange(item.label, e.target.checked.toString())}
                           className="form-option-input"
                         />
                         <label className="form-option-label" htmlFor={item.id}>{item.label}</label>
                       </div>
-                      {formErrors[item.id] && <p className="text-red-500 text-xs text-left">{formErrors[item.id]}</p>}
+                      {formErrors[item.label] && <p className="text-red-500 text-xs text-left">{formErrors[item.label]}</p>}
                     </div>
                   );
                 }
@@ -194,15 +195,10 @@ const Form: React.FC<FormProps> = ({ schema }) => {
     })
   };
 
-  // const transformNumberFields = (value: string|string[]) => {
-  //   if (value === "" || Array.isArray(value)) return value;
-  //   return Number(value);
-  // }
-
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
     for (const [key, value] of Object.entries(formData)) {
-      const field = fields.find((item: FieldProps) => item.id === key);
+      const field = fields.find((item: FieldProps) => item.label === key);
       if (!field) continue;
 
       if(Array.isArray(value)){
@@ -304,7 +300,7 @@ const Form: React.FC<FormProps> = ({ schema }) => {
       subtitle: formSubtitle,
       fields: fields.map((item: FieldProps) => ({
         ...item,
-        value: formData[item.id] ?? item.value
+        value: formData[item.label] ?? item.value
       }))
     };
 
@@ -320,6 +316,24 @@ const Form: React.FC<FormProps> = ({ schema }) => {
     URL.revokeObjectURL(url);
   };
 
+  const handleSubmitForm = async () => {
+    if (!validateForm()) return;
+
+    if (formId) {
+      try {        
+        await saveSubmission(formId, formData);
+        alert("Form submission saved successfully!");
+        // Reset form after submission
+        setFormData(initializeFormData(fields));
+      } catch (error) {
+        console.error("Failed to save submission:", error);
+        alert("Failed to save submission. Please try again.");
+      }
+    } else {      
+      downloadJson();
+    }
+  };
+
   return (
     <div className="page-panel form-page">
       <header className="page-header">
@@ -327,7 +341,6 @@ const Form: React.FC<FormProps> = ({ schema }) => {
           <span className="eyebrow">Form Preview</span>
           <h1>{formTitle}</h1>
           {formSubtitle && <p className="subtitle-text">{formSubtitle}</p>}
-          <p>Complete the fields below and download a JSON copy of your form data. The preview updates instantly and retains the existing form behavior.</p>
         </div>
       </header>
 
@@ -335,9 +348,13 @@ const Form: React.FC<FormProps> = ({ schema }) => {
         {renderField(fields)}
       </section>
 
-      <div className="form-actions">
-        <button className="primary-btn" onClick={downloadJson}>Save & Download</button>
-      </div>
+      {editable && (
+        <div className="form-actions">
+          <button className="primary-btn" onClick={handleSubmitForm}>
+            {formId ? "Submit" : "Save & Download"}
+          </button>
+        </div>
+      )}
     </div>
   );
 };

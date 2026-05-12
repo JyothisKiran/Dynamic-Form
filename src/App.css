@@ -328,7 +328,6 @@
 }
 
 .form-option {
-  gap: 10px;
   border-radius: 16px;
   padding: 14px 16px;
   border: 1px solid rgba(148, 163, 184, 0.22);
@@ -449,6 +448,107 @@
   display: flex;
   gap: 8px;
   justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.page-header-actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.empty-state {
+  padding: 32px;
+  border-radius: 20px;
+  background: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  text-align: center;
+}
+
+.submission-list {
+  display: grid;
+  gap: 20px;
+}
+
+.submission-stack {
+  display: grid;
+  gap: 16px;
+}
+
+.submission-card {
+  border-radius: 20px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: #ffffff;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.05);
+  overflow: hidden;
+}
+
+.submission-card-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  background: #f8fafc;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.submission-card-header:hover {
+  background: #eef2ff;
+}
+
+.submission-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.submission-meta {
+  margin: 4px 0 0 0;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.submission-toggle {
+  font-size: 1.4rem;
+  color: #2563eb;
+}
+
+.submission-card-body {
+  display: grid;
+  gap: 16px;
+  padding: 22px 24px 24px;
+  background: #ffffff;
+}
+
+.submission-field-row {
+  border-left: 4px solid rgba(37, 99, 235, 0.2);
+  padding-left: 16px;
+}
+
+.submission-field-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.submission-field-value {
+  margin: 0;
+  color: #334155;
+  line-height: 1.7;
+}
+
+.submission-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
 }
 
 .small-button {

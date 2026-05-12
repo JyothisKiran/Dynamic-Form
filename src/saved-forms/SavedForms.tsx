@@ -1,26 +1,36 @@
 import { useEffect, useState } from "react";
 import Form from "../form/Form";
-import { listForms, deleteForm, type StoredForm } from "../storage/indexedDB";
+import FormSubmissions from "../submissions/FormSubmissions";
+import { listForms, deleteForm, type StoredForm, getFormSubmissions } from "../storage/indexedDB";
 
 const SavedForms = () => {
   const [savedForms, setSavedForms] = useState<StoredForm[]>([]);
   const [selectedForm, setSelectedForm] = useState<StoredForm | null>(null);
+  const [submissionCounts, setSubmissionCounts] = useState<Record<string, number>>({});
+  const [viewSubmissions, setViewSubmissions] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    loadSavedForms();
-  }, []);
+    const load = async () => {
+      try {
+        const forms = await listForms();
+        setSavedForms(forms);
 
-  const loadSavedForms = async () => {
-    try {
-      const forms = await listForms();
-      setSavedForms(forms);
-    } catch (error) {
-      console.error("Failed to load saved forms:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+        // Load submission counts for each form
+        const counts: Record<string, number> = {};
+        for (const form of forms) {
+          const submissions = await getFormSubmissions(form.id);
+          counts[form.id] = submissions.length;
+        }
+        setSubmissionCounts(counts);
+      } catch (error) {
+        console.error("Failed to load saved forms:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
+  }, []);
 
   const handleDeleteForm = async (id: string) => {
     if (window.confirm("Are you sure you want to delete this form?")) {
@@ -29,7 +39,13 @@ const SavedForms = () => {
         setSavedForms(prev => prev.filter(form => form.id !== id));
         if (selectedForm?.id === id) {
           setSelectedForm(null);
+          setViewSubmissions(false);
         }
+        setSubmissionCounts(prev => {
+          const newCounts = { ...prev };
+          delete newCounts[id];
+          return newCounts;
+        });
       } catch (error) {
         console.error("Failed to delete form:", error);
       }
@@ -38,10 +54,18 @@ const SavedForms = () => {
 
   const handlePreviewForm = (form: StoredForm) => {
     setSelectedForm(form);
+    setViewSubmissions(false);
+  };
+
+  const handleViewSubmissions = (form: StoredForm) => {
+    setSelectedForm(form);
+    setViewSubmissions(true);
   };
 
   const handleBackToList = () => {
     setSelectedForm(null);
+    setViewSubmissions(false);
+    window.location.href = '/saved-forms'; // Refresh to update submission counts
   };
 
   if (loading) {
@@ -52,24 +76,26 @@ const SavedForms = () => {
     );
   }
 
+  if (selectedForm && viewSubmissions) {
+    return <FormSubmissions formId={selectedForm.id} onBack={handleBackToList} />;
+  }
+
   if (selectedForm) {
     return (
       <div className="page-panel">
         <header className="page-header">
           <div>
             <button
-              className="secondary-btn mb-4"
+              className="border p-2 rounded-lg bg-blue-100/50 border-blue-100/50 mb-4"
               onClick={handleBackToList}
             >
-              ← Back to Saved Forms
+              ← Go Back
             </button>
-            <h1>{selectedForm.title}</h1>
-            {selectedForm.subtitle && <p>{selectedForm.subtitle}</p>}
           </div>
         </header>
 
         <section className="preview-panel">
-          <Form schema={selectedForm} />
+          <Form schema={selectedForm} formId={selectedForm.id} />
         </section>
       </div>
     );
@@ -81,13 +107,13 @@ const SavedForms = () => {
         <div>
           <span className="eyebrow">Saved Forms</span>
           <h1>Your Form Collection</h1>
-          <p>View and manage all your saved forms. Click preview to see the form or delete to remove it.</p>
+          <p>View and manage all your saved forms. Click "Fill Out" to complete the form or "View Submissions" to see responses.</p>
         </div>
       </header>
 
       {savedForms.length === 0 ? (
-        <div className="text-center py-8">
-          <p className="text-gray-600 mb-4">No saved forms yet.</p>
+        <div className="empty-state">
+          <p className="subtitle-text mb-4">No saved forms yet.</p>
           <button
             className="primary-btn"
             onClick={() => window.location.href = '/generator'}
@@ -110,13 +136,24 @@ const SavedForms = () => {
                     Saved {new Date(form.createdAt).toLocaleDateString()}
                   </span>
                 </div>
+                <div className="saved-form-meta pt-2">
+                  <span className="text-xs font-medium text-blue-600">
+                    📊 {submissionCounts[form.id] || 0} submission{submissionCounts[form.id] !== 1 ? 's' : ''}
+                  </span>
+                </div>
               </div>
               <div className="saved-form-actions">
                 <button
                   className="small-button"
                   onClick={() => handlePreviewForm(form)}
                 >
-                  Preview
+                  Fill Out
+                </button>
+                <button
+                  className="small-button"
+                  onClick={() => handleViewSubmissions(form)}
+                >
+                  View Submissions
                 </button>
                 <button
                   className="small-button danger"

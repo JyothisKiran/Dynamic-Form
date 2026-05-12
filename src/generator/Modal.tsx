@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { fieldDefaults } from "../config/fieldDefaults";
 
 export interface ModalDataProps {
@@ -50,6 +50,11 @@ export const Modal: React.FC<ModalProps> = ({
     }));
   };
 
+  const handleModalClose = useCallback(() => {
+    setFormState({});
+    onClose();
+  }, [onClose]);
+
   const handleSubmit = () => {
     const newField = {
       id: generateUUID(),
@@ -61,13 +66,14 @@ export const Modal: React.FC<ModalProps> = ({
     };
 
     onSubmit?.(newField);
-    onClose();
+    setFormState({});
+    handleModalClose();
   };
 
   useEffect(() => {
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        onClose();
+        handleModalClose();
       }
     };
 
@@ -78,7 +84,7 @@ export const Modal: React.FC<ModalProps> = ({
     return () => {
       document.removeEventListener("keydown", handleEscape);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, handleModalClose]);
 
   const updateValidation = (key: string, value: unknown) => {
     setFormState((prev: any) => ({
@@ -95,7 +101,6 @@ export const Modal: React.FC<ModalProps> = ({
   return (
     <div
       className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
-      onClick={onClose}
     >
       <div
         className="bg-white p-6 rounded-lg shadow-lg max-w-md w-full mx-4 relative"
@@ -103,7 +108,7 @@ export const Modal: React.FC<ModalProps> = ({
       >
         <button
           className="absolute top-2 right-2 text-gray-500 hover:text-gray-700"
-          onClick={onClose}
+          onClick={handleModalClose}
         >
           &times;
         </button>
@@ -251,7 +256,7 @@ export const Modal: React.FC<ModalProps> = ({
         <div className="flex gap-4 items-center justify-center">
           <button
             className="mt-2 bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600"
-            onClick={onClose}
+            onClick={handleModalClose}
           >
             Cancel
           </button>
