@@ -65,7 +65,21 @@ const SavedForms = () => {
   const handleBackToList = () => {
     setSelectedForm(null);
     setViewSubmissions(false);
-    window.location.href = '/saved-forms'; // Refresh to update submission counts
+  };
+
+  const handleBackToHome = () => {
+    window.location.href = "/";
+  };
+
+  const handleFormSubmitted = () => {
+    if (selectedForm) {
+      setSubmissionCounts(prev => ({
+        ...prev,
+        [selectedForm.id]: (prev[selectedForm.id] || 0) + 1,
+      }));
+    }
+
+    handleBackToList();
   };
 
   if (loading) {
@@ -84,18 +98,28 @@ const SavedForms = () => {
     return (
       <div className="page-panel">
         <header className="page-header">
-          <div>
+          <div className="page-header-actions">
             <button
-              className="border p-2 rounded-lg bg-blue-100/50 border-blue-100/50 mb-4"
+              className="secondary-btn"
               onClick={handleBackToList}
             >
-              ← Go Back
+              Go Back
+            </button>
+            <button
+              className="secondary-btn"
+              onClick={handleBackToHome}
+            >
+              Back to Home
             </button>
           </div>
         </header>
 
         <section className="preview-panel">
-          <Form schema={selectedForm} formId={selectedForm.id} />
+          <Form
+            schema={selectedForm}
+            formId={selectedForm.id}
+            onSubmitSuccess={handleFormSubmitted}
+          />
         </section>
       </div>
     );
@@ -108,6 +132,11 @@ const SavedForms = () => {
           <span className="eyebrow">Saved Forms</span>
           <h1>Your Form Collection</h1>
           <p>View and manage all your saved forms. Click "Fill Out" to complete the form or "View Submissions" to see responses.</p>
+        </div>
+        <div className="page-header-actions">
+          <button className="secondary-btn" onClick={handleBackToHome}>
+            Back to Home
+          </button>
         </div>
       </header>
 

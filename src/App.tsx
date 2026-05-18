@@ -10,7 +10,7 @@ function App() {
   return (
     <main className="app-shell">
       {pathname === '/' && <Homepage />}
-      {pathname === '/form' && <Form />}
+      {pathname === '/form' && <Form showHomeButton />}
       {pathname === '/generator' && <FormGenerator />}
       {pathname === '/saved-forms' && <SavedForms />}
     </main>

@@ -100,10 +100,10 @@ export const Modal: React.FC<ModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+      className="modal-overlay fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
     >
       <div
-        className="bg-white p-6 rounded-lg shadow-lg max-w-md w-full mx-4 relative"
+        className="modal-panel bg-white p-6 rounded-lg shadow-lg max-w-md w-full mx-4 relative"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -253,7 +253,7 @@ export const Modal: React.FC<ModalProps> = ({
             )}
           </div>
         )}
-        <div className="flex gap-4 items-center justify-center">
+        <div className="modal-actions flex gap-4 items-center justify-center">
           <button
             className="mt-2 bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600"
             onClick={handleModalClose}

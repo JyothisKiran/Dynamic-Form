@@ -28,9 +28,11 @@ interface FormProps {
   schema?: FormSchema
   editable?: boolean;
   formId?: string;
+  onSubmitSuccess?: () => void;
+  showHomeButton?: boolean;
 }
 
-const Form: React.FC<FormProps> = ({ schema, editable=true, formId }) => {
+const Form: React.FC<FormProps> = ({ schema, editable=true, formId, onSubmitSuccess, showHomeButton = false }) => {
   const formTitle = schema?.title ?? apiMock.title ?? 'Interactive sample form';
   const formSubtitle = schema?.subtitle ?? apiMock.subtitle ?? '';
   const fields = schema?.fields?.length ? schema.fields : apiMock.fields;
@@ -325,6 +327,7 @@ const Form: React.FC<FormProps> = ({ schema, editable=true, formId }) => {
         alert("Form submission saved successfully!");
         // Reset form after submission
         setFormData(initializeFormData(fields));
+        onSubmitSuccess?.();
       } catch (error) {
         console.error("Failed to save submission:", error);
         alert("Failed to save submission. Please try again.");
@@ -332,6 +335,10 @@ const Form: React.FC<FormProps> = ({ schema, editable=true, formId }) => {
     } else {      
       downloadJson();
     }
+  };
+
+  const handleBackToHome = () => {
+    window.location.href = "/";
   };
 
   return (
@@ -342,6 +349,13 @@ const Form: React.FC<FormProps> = ({ schema, editable=true, formId }) => {
           <h1>{formTitle}</h1>
           {formSubtitle && <p className="subtitle-text">{formSubtitle}</p>}
         </div>
+        {showHomeButton && (
+          <div className="page-header-actions">
+            <button className="secondary-btn" onClick={handleBackToHome}>
+              Back to Home
+            </button>
+          </div>
+        )}
       </header>
 
       <section className="form-grid">

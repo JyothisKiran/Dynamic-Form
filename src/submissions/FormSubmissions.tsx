@@ -66,6 +66,10 @@ const FormSubmissions = ({ formId, onBack }: FormSubmissionsProps) => {
     URL.revokeObjectURL(url);
   };
 
+  const handleBackToHome = () => {
+    window.location.href = "/";
+  };
+
   if (loading) {
     return (
       <div className="page-panel">
@@ -86,7 +90,10 @@ const FormSubmissions = ({ formId, onBack }: FormSubmissionsProps) => {
         </div>
         <div className="page-header-actions">
           <button className="secondary-btn" onClick={onBack}>
-            ← Go Back
+            Go Back
+          </button>
+          <button className="secondary-btn" onClick={handleBackToHome}>
+            Back to Home
           </button>
         </div>
       </header>

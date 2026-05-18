@@ -37,14 +37,20 @@ const FormGenerator = () => {
         ? crypto.randomUUID()
         : `form-${Date.now()}`;
 
-    await saveForm({
-      id,
-      title: schema.title || "Untitled Form",
-      subtitle: schema.subtitle,
-      fields: schema.fields,
-    });
+    try {
+      await saveForm({
+        id,
+        title: schema.title || "Untitled Form",
+        subtitle: schema.subtitle,
+        fields: schema.fields,
+      });
 
-    setSaveMessage("Form saved successfully.");
+      setSaveMessage("Form saved successfully.");
+      window.location.href = "/saved-forms";
+    } catch (error) {
+      console.error("Failed to save form:", error);
+      setSaveMessage("Failed to save form. Please try again.");
+    }
   };
 
   const fieldtypes = [
@@ -73,6 +79,10 @@ const FormGenerator = () => {
     }));
   };
 
+  const handleBackToHome = () => {
+    window.location.href = "/";
+  };
+
   return (
     <div className="page-panel generator-page">
       <Modal
@@ -94,6 +104,11 @@ const FormGenerator = () => {
             Select a field type to add it to your schema, then preview the
             generated form instantly.
           </p>
+        </div>
+        <div className="page-header-actions">
+          <button className="secondary-btn" onClick={handleBackToHome}>
+            Back to Home
+          </button>
         </div>
       </header>
 
